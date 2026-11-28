@@ -1,7 +1,11 @@
 
 import logging
 import time
+import os
 
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from threading import Lock
 
 from fastapi import FastAPI, HTTPException
@@ -19,6 +23,53 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None
 )
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+]
+
+public_origin = os.getenv("PUBLIC_FRONTEND_URL")
+
+if public_origin:
+    allowed_origins.append(public_origin.rstrip("/"))
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
+)
+
+
+@app.middleware("http")
+async def limit_request_size(request: Request, call_next):
+    if request.method == "POST":
+        content_length = request.headers.get("content-length")
+
+        if content_length is None:
+            return JSONResponse(
+                status_code=411,
+                content={"detail": "Content-Length required."}
+            )
+
+        try:
+            size = int(content_length)
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "Invalid request size."}
+            )
+
+        if size < 0 or size > 16384:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": "Request too large."}
+            )
+
+    return await call_next(request)
+
 
 DEMO_MANUSCRIPT_ID = "sample_story"
 DEMO_CHAPTER_NUMBER = 4

@@ -21,13 +21,14 @@ type ChapterResponse = {
   chapter?: string;
   consistency_report?: ConsistencyReport;
 };
-
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 const API_URL =
   import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 
 type Manuscript = {
   manuscript_id: string;
+
   filename: string;
   chapters: number;
   next_chapter: number;
@@ -214,6 +215,20 @@ async function uploadManuscript() {
   return (
     <div className="app-shell">
       <header className="header">
+        {DEMO_MODE && (
+  <div className="demo-banner">
+    <strong>StoryForge — Public Demo</strong>
+    <p>
+      Explore AI-powered chapter generation using
+      our sample manuscript. Manuscript uploads and
+      memory editing are available in the full application.
+    </p>
+    <p>
+      Generation uses a locally hosted AI model
+      and may take several minutes.
+    </p>
+  </div>
+)}
         <div>
           <span className="eyebrow">AI WRITING WORKSPACE</span>
           <h1>StoryForge RAG</h1>
@@ -221,7 +236,7 @@ async function uploadManuscript() {
         </div>
         <span className="local-badge">Local AI</span>
       </header>
-
+{!DEMO_MODE && (
 <section className="upload-panel">
   <div>
     <h2>Upload manuscript</h2>
@@ -255,7 +270,7 @@ async function uploadManuscript() {
       {uploadMessage}
     </p>
   )}
-</section>
+</section>)}
 
 <section className="library-panel">
   <div className="library-heading">
@@ -430,7 +445,7 @@ async function uploadManuscript() {
           )}
         </section>
       </main>
-      {manuscriptId && (
+      {!DEMO_MODE && manuscriptId && (
   <MemoryDashboard
     key={manuscriptId}
     manuscriptId={manuscriptId}

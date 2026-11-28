@@ -25,3 +25,21 @@ textarea {
 button {
   cursor: pointer;
 }
+.demo-banner {
+  background: #24213d;
+  border: 1px solid #8174f7;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 20px 0;
+  color: #e9eaf1;
+}
+
+.demo-banner strong {
+  color: #b9afff;
+}
+
+.demo-banner p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
