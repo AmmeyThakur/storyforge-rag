@@ -1,0 +1,195 @@
+
+.memory-dashboard {
+  background: #171c2e;
+  border: 1px solid #30374d;
+  border-radius: 16px;
+  padding: 26px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.memory-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.memory-heading p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.memory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.memory-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #101526;
+  border: 1px solid #384057;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.memory-stat span {
+  color: #9ca4bb;
+  font-size: 13px;
+}
+
+.memory-stat strong {
+  color: #a69cff;
+  font-size: 30px;
+}
+
+.memory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.memory-toolbar select {
+  background: #101526;
+  color: #e9eaf1;
+  border: 1px solid #384057;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+}
+
+.memory-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #384057;
+  margin-bottom: 20px;
+}
+
+.memory-tabs button {
+  background: transparent;
+  color: #9ca4bb;
+  text-transform: capitalize;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+
+.memory-tabs button.active {
+  color: #a69cff;
+  border-bottom-color: #a69cff;
+}
+
+.memory-card {
+  background: #101526;
+  border: 1px solid #384057;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.memory-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.memory-card-heading h3 {
+  margin: 0;
+  color: #e9eaf1;
+}
+
+.approval-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #a9d8c1;
+}
+
+.approval-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: #8174f7;
+}
+
+.memory-field {
+  display: block;
+  color: #9ca4bb;
+  text-transform: capitalize;
+  margin-top: 18px;
+}
+
+.memory-field textarea {
+  margin-top: 8px;
+  text-transform: none;
+}
+
+.memory-empty {
+  text-align: center;
+  padding: 36px 16px;
+  border: 1px dashed #384057;
+  border-radius: 12px;
+}
+
+.memory-message {
+  color: #a9d8c1;
+}
+
+.memory-footer {
+  border-top: 1px solid #384057;
+  padding-top: 20px;
+  margin-top: 24px;
+}
+
+.memory-footer progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #8174f7;
+}
+
+@media (max-width: 650px) {
+  .memory-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .memory-stats {
+    grid-template-columns: 1fr;
+  }
+}
+.save-memory-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  background: #8174f7;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-memory-button:hover:not(:disabled) {
+  background: #6d60e3;
+}
+
+.save-memory-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.memory-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
