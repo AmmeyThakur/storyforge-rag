@@ -20,6 +20,9 @@ type ChapterResponse = {
   generated_chapter?: string;
   chapter?: string;
   consistency_report?: ConsistencyReport;
+  job_id?: string;
+  status?: string;
+  message?: string;
 };
 const API_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -48,7 +51,7 @@ const [libraryError, setLibraryError] = useState("");
   const [instructions, setInstructions] = useState(
     "Write Chapter 4 where Alex confronts Sarah about the secret letter."
   );
-
+const [generationStatus, setGenerationStatus] = useState("");
   const [chapter, setChapter] = useState("");
   const [report, setReport] = useState<ConsistencyReport | null>(null);
   const [loading, setLoading] = useState(false);
@@ -149,6 +152,7 @@ async function uploadManuscript() {
 
 
   async function generateChapter() {
+    setGenerationStatus("Preparing chapter generation...");
     if (!manuscriptId.trim() || !instructions.trim()) {
       setError("Enter a manuscript ID and chapter instructions.");
       return;
@@ -178,7 +182,7 @@ async function uploadManuscript() {
         })
       });
 
-      const data: ChapterResponse & {
+      let data: ChapterResponse & {
         detail?: string;
       } = await response.json();
 
@@ -189,6 +193,13 @@ async function uploadManuscript() {
             : `Request failed: ${response.status}`
         );
       }
+      if (DEMO_MODE) {
+        if (!data.job_id) {
+        throw new Error("No generation job ID received.");
+      }
+
+      data = await pollGenerationJob(data.job_id);
+    }
 
       // Supports two common backend response keys.
       // We will confirm the actual key against your API.
@@ -209,9 +220,54 @@ async function uploadManuscript() {
         err instanceof Error ? err.message : "Something went wrong."
       );
     } finally {
+    setGenerationStatus("");
       setLoading(false);
     }
   }
+
+async function pollGenerationJob(
+  jobId: string
+): Promise<ChapterResponse> {
+  const deadline = Date.now() + 15 * 60 * 1000;
+
+  while (Date.now() < deadline) {
+    await new Promise(resolve =>
+      setTimeout(resolve, 3000)
+    );
+
+    const response = await fetch(
+      `${API_URL}/jobs/${encodeURIComponent(jobId)}`,
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || "Unable to check generation status."
+      );
+    }
+
+    setGenerationStatus(
+      data.message || "Processing..."
+    );
+
+    if (data.status === "completed") {
+      return data;
+    }
+
+    if (data.status === "failed") {
+      throw new Error(
+        data.message || "Chapter generation failed."
+      );
+    }
+  }
+
+  throw new Error(
+    "Generation is taking longer than expected."
+  );
+}
+
 
   return (
     <div className="app-shell">
@@ -378,7 +434,20 @@ async function uploadManuscript() {
             onClick={generateChapter}
             disabled={loading}
           >
-            {loading ? "Generating and reviewing..." : "Generate chapter"}
+           {loading && (
+  <div className="generation-status">
+    <div className="generation-spinner" />
+
+    <p>
+      {generationStatus || "Generating chapter..."}
+    </p>
+
+    <small>
+      Please keep this page open.
+      Local AI processing may take several minutes.
+    </small>
+  </div>
+)}
           </button>
 
           {error && <p className="error" role="alert">{error}</p>}
